@@ -11,6 +11,7 @@
     devenv.url = "github:cachix/devenv";
     nix2container.url = "github:nlewo/nix2container";
     nix2container.inputs.nixpkgs.follows = "nixpkgs";
+    rust-overlay.url = "github:oxalica/rust-overlay";
     mk-shell-bin.url = "github:rrbutani/nix-mk-shell-bin";
   };
 
@@ -51,7 +52,7 @@
           packages.default = pkgs.hello;
 
           devenv.shells.default = {
-            name = "runner";
+            name = "spotlight-better";
 
             imports = [
               # This is just like the imports in devenv.nix.
@@ -59,12 +60,23 @@
               # ./devenv-foo.nix
             ];
 
+            devenv.root = builtins.readFile (inputs.devenv-root.outPath);
+
             # https://devenv.sh/reference/options/
-            packages = [ config.packages.default ];
+            packages = with pkgs; [
+              config.packages.default
+              pango
+              cairo
+              gtk4
+              pkg-config
+            ];
 
             languages.rust = {
               enable = true;
+              channel = "nightly";
               components = [
+                "rustc"
+                "cargo"
                 "rust-analyzer"
                 "rust-src"
                 "clippy"
